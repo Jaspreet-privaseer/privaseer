@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MailCheck, MailWarning } from 'lucide-react';
 import { logger } from '../utils/logger';
 import { toError } from '../utils/type-guards';
@@ -15,8 +15,53 @@ interface VerificationResponse {
   verified?: boolean;
   alreadyVerified?: boolean;
   error?: string;
+  reason?: string;
   retryAfterSeconds?: number;
   attemptsRemaining?: number;
+}
+
+// Mirrors the server limits so a reopened popup can pick up where it left off
+const CODE_TTL_MS = 15 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 60 * 1000;
+const MAX_ATTEMPTS = 5;
+const PENDING_KEY = 'forwardingVerificationPending';
+
+interface PendingVerification {
+  email: string;
+  sentAt: number;
+  cooldownUntil: number;
+  wrongAttempts: number;
+}
+
+async function readPending(email: string): Promise<PendingVerification | null> {
+  try {
+    const result = await chrome.storage?.local?.get(PENDING_KEY);
+    const pending = result?.[PENDING_KEY] as PendingVerification | undefined;
+    if (!pending || pending.email !== email || Date.now() - pending.sentAt >= CODE_TTL_MS) {
+      if (pending) await clearPending();
+      return null;
+    }
+    return pending;
+  } catch (err) {
+    logger.error('ForwardingVerification', 'Failed to read pending verification', toError(err));
+    return null;
+  }
+}
+
+async function writePending(pending: PendingVerification): Promise<void> {
+  try {
+    await chrome.storage?.local?.set({ [PENDING_KEY]: pending });
+  } catch (err) {
+    logger.error('ForwardingVerification', 'Failed to save pending verification', toError(err));
+  }
+}
+
+async function clearPending(): Promise<void> {
+  try {
+    await chrome.storage?.local?.remove(PENDING_KEY);
+  } catch (err) {
+    logger.error('ForwardingVerification', 'Failed to clear pending verification', toError(err));
+  }
 }
 
 function describeFailure(response: VerificationResponse | undefined, fallback: string): string {
@@ -49,6 +94,22 @@ export function ForwardingEmailVerification({ email }: ForwardingEmailVerificati
   const [isBusy, setIsBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [wrongAttempts, setWrongAttempts] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const sentAtRef = useRef(0);
+
+  // Tick once a second while the resend cooldown is running
+  useEffect(() => {
+    if (cooldownUntil <= Date.now()) return;
+    setNow(Date.now());
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= cooldownUntil) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldownUntil]);
 
   // A different address starts over: its code and status are unrelated to the previous one
   useEffect(() => {
@@ -56,14 +117,28 @@ export function ForwardingEmailVerification({ email }: ForwardingEmailVerificati
     setCode('');
     setMessage(null);
     setError(null);
+    setCooldownUntil(0);
+    setWrongAttempts(0);
+    sentAtRef.current = 0;
 
     if (!email) {
       setStatus('unknown');
+      void clearPending();
       return;
     }
 
     let cancelled = false;
     setStatus('checking');
+
+    // A code may already be waiting from before the popup was closed
+    const restorePending = async () => {
+      const pending = await readPending(email);
+      if (cancelled || !pending) return;
+      sentAtRef.current = pending.sentAt;
+      setCodeSent(true);
+      setCooldownUntil(pending.cooldownUntil);
+      setWrongAttempts(pending.wrongAttempts);
+    };
 
     (async () => {
       try {
@@ -71,12 +146,17 @@ export function ForwardingEmailVerification({ email }: ForwardingEmailVerificati
           type: 'GET_FORWARDING_VERIFICATION_STATUS',
         });
         if (cancelled) return;
-        if (response?.success) {
-          setStatus(response.verified ? 'verified' : 'unverified');
+        if (response?.success && response.verified) {
+          setStatus('verified');
+          void clearPending();
+        } else if (response?.success) {
+          setStatus('unverified');
+          await restorePending();
         } else {
           // Keep the section visible so the user can still request a code
           setStatus('unverified');
           setError(describeFailure(response, 'Could not check the verification status. You can still send a code.'));
+          await restorePending();
         }
       } catch (err) {
         if (cancelled) return;
@@ -125,9 +205,24 @@ export function ForwardingEmailVerification({ email }: ForwardingEmailVerificati
       if (response?.success && response.alreadyVerified) {
         setStatus('verified');
       } else if (response?.success) {
+        const sentAt = Date.now();
+        const until = sentAt + RESEND_COOLDOWN_MS;
+        sentAtRef.current = sentAt;
         setCodeSent(true);
         setCode('');
+        setWrongAttempts(0);
+        setCooldownUntil(until);
         setMessage('Code sent. Check your inbox (and spam folder). It expires in 15 minutes.');
+        await writePending({ email, sentAt, cooldownUntil: until, wrongAttempts: 0 });
+      } else if (response?.reason === 'cooldown' && typeof response.retryAfterSeconds === 'number') {
+        // A code went out moments ago: show the countdown and keep the code box open
+        const until = Date.now() + response.retryAfterSeconds * 1000;
+        const sentAt = sentAtRef.current || until - RESEND_COOLDOWN_MS;
+        sentAtRef.current = sentAt;
+        setCodeSent(true);
+        setCooldownUntil(until);
+        setMessage('A code was sent a moment ago. Check your inbox (and spam folder).');
+        await writePending({ email, sentAt, cooldownUntil: until, wrongAttempts });
       } else {
         setError(describeFailure(response, 'Could not send the code. Please try again.'));
       }
@@ -153,8 +248,20 @@ export function ForwardingEmailVerification({ email }: ForwardingEmailVerificati
 
       if (response?.success) {
         setStatus('verified');
+        await clearPending();
       } else {
         setError(describeFailure(response, 'Could not confirm the code. Please try again.'));
+        if (response?.error && email) {
+          const wrong =
+            typeof response.attemptsRemaining === 'number'
+              ? MAX_ATTEMPTS - response.attemptsRemaining
+              : wrongAttempts + 1;
+          setWrongAttempts(wrong);
+          const sentAt = sentAtRef.current;
+          if (sentAt && Date.now() - sentAt < CODE_TTL_MS) {
+            await writePending({ email, sentAt, cooldownUntil, wrongAttempts: wrong });
+          }
+        }
       }
     } catch (err) {
       logger.error('ForwardingVerification', 'Failed to confirm verification code', toError(err));
@@ -164,6 +271,7 @@ export function ForwardingEmailVerification({ email }: ForwardingEmailVerificati
     }
   };
 
+  const cooldownSeconds = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const codeIsComplete = /^\d{6}$/.test(code.trim());
 
   return (
@@ -212,14 +320,18 @@ export function ForwardingEmailVerification({ email }: ForwardingEmailVerificati
           <button
             type="button"
             onClick={sendCode}
-            disabled={isBusy}
+            disabled={isBusy || cooldownSeconds > 0}
             className={
               codeSent
                 ? 'text-xs font-medium text-blue-700 dark:text-blue-300 hover:underline disabled:opacity-50'
                 : 'w-full px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg transition-colors'
             }
           >
-            {codeSent ? 'Send a new code' : isBusy ? 'Sending...' : 'Send verification code'}
+            {codeSent
+              ? cooldownSeconds > 0
+                ? `Send a new code (${cooldownSeconds}s)`
+                : 'Send a new code'
+              : isBusy ? 'Sending...' : 'Send verification code'}
           </button>
 
           {message && (
