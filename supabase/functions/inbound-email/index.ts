@@ -495,14 +495,12 @@ Deno.serve(async (req: Request) => {
     const burnerEmail = await lookupBurnerEmail(supabase, payload.recipient);
 
     if (!burnerEmail) {
-      console.log("Burner email not found or inactive:", maskEmail(payload.recipient));
+      // Answer 200 so the provider doesn't count unknown aliases as failures and disable the webhook
+      console.log("Burner email not found or inactive, dropping:", maskEmail(payload.recipient));
       return new Response(
-        JSON.stringify({
-          error: "Burner email not found or inactive",
-          message: "Email rejected",
-        }),
+        JSON.stringify({ success: true, dropped: true }),
         {
-          status: 404,
+          status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         }
       );
