@@ -1500,7 +1500,7 @@ export function AlertItem({
       {isExpanded && hasViolationDetails && alert.blockedTrackers && (
         <div className="px-6 pb-3">
           <div className="ml-5 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-xs">
-            <div className="mb-2">
+            <div className="mb-2" title="Informational only: trackers seen after consent was denied are shown here as a warning and are not counted in your privacy score.">
               <span className="font-semibold text-red-900 dark:text-red-300">Potential privacy issue</span>
             </div>
             <p className="text-red-800 dark:text-red-400 mb-2">
@@ -1518,7 +1518,7 @@ export function AlertItem({
               </ul>
             </div>
             {typeof alert.trackerCount === 'number' && (
-              <div className="mt-2 text-red-900 dark:text-red-300">
+              <div className="mt-2 text-red-900 dark:text-red-300" title="Informational only: trackers seen after consent was denied are shown here as a warning and are not counted in your privacy score.">
                 Total trackers detected after denial: <span className="font-semibold">{alert.trackerCount}</span>
               </div>
             )}
