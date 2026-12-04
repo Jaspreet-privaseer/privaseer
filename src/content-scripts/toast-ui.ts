@@ -391,7 +391,7 @@ export function showToast(data: ToastData): void {
 
     <div class="pv-body">
       <div class="pv-collector">
-        <img class="pv-collector-favicon" src="${faviconUrl}" alt="" onerror="this.style.display='none'"/>
+        <img class="pv-collector-favicon" src="${faviconUrl}" alt=""/>
         ${escapeHtml(data.collectorName)}
       </div>
       <div class="pv-detail">
@@ -424,6 +424,10 @@ export function showToast(data: ToastData): void {
 
     <div class="pv-progress"><div class="pv-progress-bar" id="pv-progress"></div></div>
   `;
+
+  // Inline onerror is blocked by strict page CSPs, so hide a broken favicon from code instead
+  const favicon = toast.querySelector<HTMLImageElement>('.pv-collector-favicon');
+  favicon?.addEventListener('error', () => { favicon.style.display = 'none'; });
 
   document.body.appendChild(toast);
   activeToast = toast;
