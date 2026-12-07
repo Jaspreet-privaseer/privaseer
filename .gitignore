@@ -26,6 +26,7 @@ dist-ssr
 
 # Supabase temp artifacts
 supabase/.temp/
+supabase/functions/supabase/
 
 # Bolt.new
 .bolt/
