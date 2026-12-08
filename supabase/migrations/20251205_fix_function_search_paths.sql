@@ -42,7 +42,20 @@ ALTER FUNCTION public.detect_spam_spike(p_burner_email_id uuid) SET search_path 
 ALTER FUNCTION public.pause_burner_email(p_burner_email_id uuid, p_reason text) SET search_path = pg_catalog, public;
 ALTER FUNCTION public.unpause_burner_email(p_burner_email_id uuid) SET search_path = pg_catalog, public;
 ALTER FUNCTION public.get_rate_limit_stats(p_burner_email_id uuid) SET search_path = pg_catalog, public;
-ALTER FUNCTION public.log_security_event(p_event_type text, p_burner_email_id uuid, p_details jsonb, p_ip_address inet, p_user_agent text) SET search_path = pg_catalog, public;
-ALTER FUNCTION public.audit_burner_email_changes() SET search_path = pg_catalog, public;
-ALTER FUNCTION public.is_valid_email(email text) SET search_path = pg_catalog, public;
-ALTER FUNCTION public.sanitize_text_input(input text, max_length int) SET search_path = pg_catalog, public;
+
+-- These come from security_enhancements.sql, which is not part of the migrations
+DO $$
+BEGIN
+  IF to_regprocedure('public.log_security_event(text,uuid,jsonb,inet,text)') IS NOT NULL THEN
+    ALTER FUNCTION public.log_security_event(p_event_type text, p_burner_email_id uuid, p_details jsonb, p_ip_address inet, p_user_agent text) SET search_path = pg_catalog, public;
+  END IF;
+  IF to_regprocedure('public.audit_burner_email_changes()') IS NOT NULL THEN
+    ALTER FUNCTION public.audit_burner_email_changes() SET search_path = pg_catalog, public;
+  END IF;
+  IF to_regprocedure('public.is_valid_email(text)') IS NOT NULL THEN
+    ALTER FUNCTION public.is_valid_email(email text) SET search_path = pg_catalog, public;
+  END IF;
+  IF to_regprocedure('public.sanitize_text_input(text,int)') IS NOT NULL THEN
+    ALTER FUNCTION public.sanitize_text_input(input text, max_length int) SET search_path = pg_catalog, public;
+  END IF;
+END $$;

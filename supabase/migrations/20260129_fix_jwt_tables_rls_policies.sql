@@ -7,6 +7,7 @@
 -- STEP 1: Add explicit deny policy for extension_installations
 -- ============================================================
 
+DROP POLICY IF EXISTS "no_public_access_by_design" ON public.extension_installations;
 CREATE POLICY "no_public_access_by_design"
   ON public.extension_installations
   FOR ALL
@@ -18,6 +19,7 @@ CREATE POLICY "no_public_access_by_design"
 -- STEP 2: Add explicit deny policy for generation_logs
 -- ============================================================
 
+DROP POLICY IF EXISTS "no_public_access_by_design" ON public.generation_logs;
 CREATE POLICY "no_public_access_by_design"
   ON public.generation_logs
   FOR ALL
