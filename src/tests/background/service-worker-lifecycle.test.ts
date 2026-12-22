@@ -758,6 +758,22 @@ describe('Service Worker Lifecycle', () => {
     );
   });
 
+  it.each([
+    [false, 0],
+    [true, 1],
+  ])('sends banner suggestions only with telemetry on (%s)', async (enabled, calls) => {
+    storageMock.getTelemetryEnabled.mockResolvedValue(enabled);
+    await loadServiceWorker();
+    const response = await messageHandlers.get('SUGGEST_CMP_PATTERN')?.(
+      { domain: 'banner.example.com', pageUrl: 'https://banner.example.com/', installationId: 'test-id' },
+      {} as chrome.runtime.MessageSender
+    );
+
+    expect(response).toEqual({ success: true });
+    const sent = vi.mocked(global.fetch).mock.calls.filter(([url]) => String(url).includes('/suggest-cmp-pattern'));
+    expect(sent).toHaveLength(calls);
+  });
+
   it('creates alert when confidence equals base threshold boundary', async () => {
     await loadServiceWorker();
     const consentHandler = messageHandlers.get('CONSENT_SCAN_RESULT');

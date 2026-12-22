@@ -213,6 +213,10 @@ async function fetchCmpConfig(): Promise<void> {
 
 async function submitCmpSuggestion(suggestion: CMPSuggestion): Promise<boolean> {
   try {
+    // Only sent when the user has opted in to telemetry
+    if (!(await Storage.getTelemetryEnabled())) {
+      return true;
+    }
     const installationId = suggestion.installationId || await feedbackTelemetryService.getInstallationId();
     const response = await fetch(CMP_SUGGESTION_ENDPOINT, {
       method: 'POST',
