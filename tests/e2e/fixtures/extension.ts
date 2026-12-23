@@ -9,7 +9,7 @@ type ExtensionFixtures = {
 const extensionPath = path.join(process.cwd(), 'dist');
 
 export const test = base.extend<ExtensionFixtures>({
-  context: async (_fixtures, provideContext) => {
+  context: async ({}, provideContext) => {
     const context = await chromium.launchPersistentContext('', {
       headless: false,
       timeout: 120000, // 2 minutes for Rosetta 2 translation on first run

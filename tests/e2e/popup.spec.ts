@@ -16,7 +16,7 @@ test.describe('Popup E2E', () => {
     await expect(extensionPage.locator('#root')).toBeVisible();
     await expect(extensionPage.getByRole('heading', { name: 'Privaseer' })).toBeVisible();
     await expect(extensionPage.getByTitle('Settings')).toBeVisible();
-    await expect(extensionPage.getByTitle(/protection/i)).toBeVisible();
+    await expect(extensionPage.getByRole('switch', { name: 'Toggle tracker protection' })).toBeVisible();
     await expect(extensionPage.getByText(/Score:\s*\d+\s*\/\s*850/i)).toBeVisible();
     await expect(extensionPage.getByText(/Excellent|Good|Fair|Poor|Very Poor/i).first()).toBeVisible();
 

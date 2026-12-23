@@ -29,7 +29,7 @@ test.describe('Settings and Protection E2E', () => {
   test('toggles protection on/off from popup header', async ({ context, extensionId }) => {
     const page = await openPopup(context, extensionId, { activeTabUrl: 'https://example.com' });
 
-    const protectionButton = page.getByTitle(/protection/i);
+    const protectionButton = page.getByRole('switch', { name: 'Toggle tracker protection' });
     await expect(protectionButton).toBeVisible();
 
     await expect.poll(async () => (await getSettings(page))?.protectionEnabled).not.toBeUndefined();
@@ -62,7 +62,7 @@ test.describe('Settings and Protection E2E', () => {
     await popupPage.getByRole('button', { name: 'Burner Email Services' }).click();
     await expect(popupPage.getByRole('heading', { name: 'Burner Email Services' })).toBeVisible();
 
-    const burnerToggle = popupPage.getByRole('button', { name: 'Toggle burner email protection' });
+    const burnerToggle = popupPage.getByRole('switch', { name: 'Toggle burner email protection' });
     await burnerToggle.click();
 
     await expect.poll(async () => (await getSettings(popupPage)).burnerEmailEnabled).toBe(true);
@@ -81,7 +81,7 @@ test.describe('Settings and Protection E2E', () => {
 
     await expect.poll(async () => (await getSettings(popupPage)).telemetryEnabled).toBe(false);
 
-    const telemetryToggle = popupPage.getByRole('button', { name: 'Toggle telemetry collection' });
+    const telemetryToggle = popupPage.getByRole('switch', { name: 'Toggle telemetry collection' });
     await telemetryToggle.click();
     await expect.poll(async () => (await getSettings(popupPage)).telemetryEnabled).toBe(true);
 

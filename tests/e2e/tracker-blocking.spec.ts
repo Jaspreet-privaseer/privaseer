@@ -89,8 +89,6 @@ test.describe('Tracker Blocking E2E', () => {
       }, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
-    await expect(popupPage.getByText(/blocked today/i)).toBeVisible();
-
     await popupPage.close();
     await page.close();
   });

@@ -20,7 +20,7 @@ test.describe('Burner Email Content Script E2E', () => {
     await expect(popupPage.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await popupPage.getByRole('button', { name: 'Burner Email Services' }).click();
 
-    const burnerToggle = popupPage.getByRole('button', { name: 'Toggle burner email protection' });
+    const burnerToggle = popupPage.getByRole('switch', { name: 'Toggle burner email protection' });
     await burnerToggle.click();
     await expect(popupPage.locator('#real-email-input')).toBeEnabled();
     await popupPage.close();
