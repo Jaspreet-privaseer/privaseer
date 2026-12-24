@@ -510,10 +510,17 @@ class ConsentScanner {
 
   private hasConsentButtons(element: Element): boolean {
     const patterns = getLocalizedPatterns(detectPageLanguage());
-    return (
-      this.findButtonsByPatterns(element, patterns.accept).length > 0 ||
-      this.findButtonsByPatterns(element, patterns.reject).length > 0
-    );
+    if (this.findButtonsByPatterns(element, patterns.reject).length > 0) {
+      return true;
+    }
+
+    const acceptButtons = this.findButtonsByPatterns(element, patterns.accept);
+    // A bare "Continue" under radio choices is a donation or sign-up step, not a cookie prompt
+    const isChoiceStep =
+      element.querySelector('input[type="radio"]') !== null &&
+      acceptButtons.every((button) => /^continue\b/i.test(this.getButtonText(button)));
+
+    return acceptButtons.length > 0 && !isChoiceStep;
   }
 
   private checkCompliance(

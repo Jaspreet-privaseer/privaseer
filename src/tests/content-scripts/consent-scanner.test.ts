@@ -1198,4 +1198,34 @@ describe('ConsentScanner loose selector false positives', () => {
     expect(found).toBeNull();
     document.body.innerHTML = '';
   });
+
+  const findBanner = async (html: string) => {
+    vi.resetModules();
+    const rules = { ...mockPrivacyRules, cookieBannerSelectors: ['[class*="cmp-"]'] };
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn().mockResolvedValue({ json: async () => rules }) as unknown as typeof fetch;
+    document.body.innerHTML = html;
+    const el = document.querySelector('.cmp-box') as HTMLElement;
+    for (const node of [el, ...el.querySelectorAll('*')] as HTMLElement[]) {
+      node.getBoundingClientRect = () => ({ width: 300, height: 80, top: 0, left: 0, bottom: 80, right: 300, x: 0, y: 0, toJSON: () => ({}) });
+    }
+    const { scanner } = await import('@/content-scripts/consent-scanner');
+    await scanner.initialize();
+    const found = (scanner as unknown as { findCookieBanner: () => Element | null }).findCookieBanner();
+    document.body.innerHTML = '';
+    global.fetch = originalFetch;
+    return found;
+  };
+
+  it('ignores a donation step that only offers Continue', async () => {
+    const found = await findBanner(
+      '<div class="cmp-box">You chose to reject cookies. <input type="radio" name="amount"><button>Continue</button></div>',
+    );
+    expect(found).toBeNull();
+  });
+
+  it('still finds a cookie banner that only offers Continue', async () => {
+    const found = await findBanner('<div class="cmp-box">We use cookies. <button>Continue</button></div>');
+    expect(found).not.toBeNull();
+  });
 });

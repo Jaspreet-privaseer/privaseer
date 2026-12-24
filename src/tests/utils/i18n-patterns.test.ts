@@ -79,4 +79,14 @@ describe('i18n-patterns', () => {
     expect(matchesAnyPattern('全部拒绝', zh.reject)).toBe(true);
     expect(matchesAnyPattern('設定', zhHant.preferences)).toBe(true);
   });
+
+  it('does not match a word hidden inside another word', () => {
+    const { accept, reject } = getLocalizedPatterns('en');
+
+    expect(matchesAnyPattern('Cookie policy', accept)).toBe(false);
+    expect(matchesAnyPattern('Look around', accept)).toBe(false);
+    expect(matchesAnyPattern('OK', accept)).toBe(true);
+    expect(matchesAnyPattern('Accept all cookies', accept)).toBe(true);
+    expect(matchesAnyPattern('No, reject.', reject)).toBe(true);
+  });
 });

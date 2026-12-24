@@ -158,9 +158,17 @@ export const getLocalizedPatterns = (lang: string): PatternSet => {
   return BUTTON_PATTERNS[normalized] ?? BUTTON_PATTERNS[DEFAULT_LANGUAGE];
 };
 
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Latin words must stand alone, or "ok" matches "cookie". Other scripts have no spaces to rely on.
+const containsPattern = (text: string, pattern: string): boolean =>
+  /^[\x20-\x7e]+$/.test(pattern)
+    ? new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(pattern)}($|[^\\p{L}\\p{N}])`, 'u').test(text)
+    : text.includes(pattern);
+
 export const matchesAnyPattern = (text: string, patterns: string[]): boolean => {
   const normalized = normalizeText(text);
-  return patterns.some((pattern) => normalized.includes(normalizeText(pattern)));
+  return patterns.some((pattern) => containsPattern(normalized, normalizeText(pattern)));
 };
 
 export { BUTTON_PATTERNS };
