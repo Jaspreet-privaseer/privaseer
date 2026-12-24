@@ -9,6 +9,8 @@ type ExtensionFixtures = {
 const extensionPath = path.join(process.cwd(), 'dist');
 
 export const test = base.extend<ExtensionFixtures>({
+  // Playwright requires the destructured first argument, even when nothing is taken from it
+  // eslint-disable-next-line no-empty-pattern
   context: async ({}, provideContext) => {
     const context = await chromium.launchPersistentContext('', {
       headless: false,
