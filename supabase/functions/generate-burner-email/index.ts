@@ -508,137 +508,16 @@ interface BurnerEmail {
   updated_at: string;
 }
 
-// ============= Alias generation constants =============
-const ALIAS_SYLLABLES = [
-  "ba","be","bi","bo","bu","da","de","di","do","du",
-  "fa","fe","fi","fo","fu","ga","ge","gi","go","gu",
-  "ha","he","hi","ho","hu","ja","je","ji","jo","ju",
-  "ka","ke","ki","ko","ku","la","le","li","lo","lu",
-  "ma","me","mi","mo","mu","na","ne","ni","no","nu",
-  "pa","pe","pi","po","pu","ra","re","ri","ro","ru",
-  "sa","se","si","so","su","ta","te","ti","to","tu",
-  "va","ve","vi","vo","vu","wa","we","wi","wo","wu",
-  "za","ze","zi","zo","zu",
-];
-
-const BLACKLISTED_WORDS = [
-  "admin","support","root","test","mail","abuse","owner","help",
-  "postmaster","webmaster","spam","info","noreply","null","void",
-];
-
 /**
- * Generates a short, human-readable alias: 2-3 syllables + 2 digits.
- * Format: e.g. mika47, zoru18, laven62
- * Local-part length: 6-10 chars (4-8 letters + 2 digits).
+ * Generates a random burner email address in the format: adjective-noun-NNNN@burner.privaseer.co.uk
+ * With ~1000+ adjectives and ~1000+ nouns combined with 10,000 possible numbers,
+ * this provides billions of unique combinations.
  */
 function generateRandomEmail(): string {
-  const syllableCount = 2 + Math.floor(Math.random() * 2); // 2 or 3 syllables
-  let letters = '';
-  for (let i = 0; i < syllableCount; i++) {
-    letters += ALIAS_SYLLABLES[Math.floor(Math.random() * ALIAS_SYLLABLES.length)];
-  }
-  const digits = Math.floor(Math.random() * 90 + 10).toString(); // 10-99
-  return `${letters}${digits}@burner.privaseer.co.uk`;
-}
-
-/**
- * Validates a generated alias against all quality rules.
- * Returns true only if the alias passes all checks.
- */
-function isValidAlias(email: string): boolean {
-  const local = getLocalPart(email);
-
-  // Rule 2: Length 6-12
-  if (local.length < 6 || local.length > 12) return false;
-
-  // Rule 4: Must contain at least 1 letter and 1 digit
-  if (!/[a-z]/.test(local) || !/[0-9]/.test(local)) return false;
-
-  // Rule 7: No character repeated more than 3 times consecutively
-  if (/(.)\1{3,}/.test(local)) return false;
-
-  // Rule 8: No blacklisted words
-  for (const word of BLACKLISTED_WORDS) {
-    if (local.includes(word)) return false;
-  }
-
-  // Rule 9: Must be lowercase (already enforced by generator)
-  if (local !== local.toLowerCase()) return false;
-
-  return true;
-}
-
-/**
- * Rule 6: Detects if candidate is a sequential variant of any existing alias.
- * e.g., alex01 when alex00 exists, or abc124 when abc123 exists.
- */
-function isSequentialVariant(candidateEmail: string, existingLocalParts: string[]): boolean {
-  const candidate = getLocalPart(candidateEmail);
-
-  // Extract trailing number from candidate
-  const candidateMatch = candidate.match(/^([a-z]+)(\d+)$/);
-  if (!candidateMatch) return false;
-
-  const candidatePrefix = candidateMatch[1];
-  const candidateNum = parseInt(candidateMatch[2], 10);
-
-  for (const existing of existingLocalParts) {
-    const existingMatch = existing.match(/^([a-z]+)(\d+)$/);
-    if (!existingMatch) continue;
-
-    if (existingMatch[1] === candidatePrefix) {
-      const existingNum = parseInt(existingMatch[2], 10);
-      if (Math.abs(candidateNum - existingNum) <= 1) {
-        return true; // Sequential: same prefix, numbers differ by 0 or 1
-      }
-    }
-  }
-  return false;
-}
-
-/**
- * Extracts the local-part (before @) from an email address, lowercased.
- */
-function getLocalPart(email: string): string {
-  return email.split('@')[0].toLowerCase();
-}
-
-/**
- * Calculates positional mismatch ratio between two strings.
- * Returns a value between 0 (identical) and 1 (completely different).
- */
-function calculateMismatch(a: string, b: string): number {
-  const maxLen = Math.max(a.length, b.length);
-  if (maxLen === 0) return 1;
-  let sameChars = 0;
-  for (let i = 0; i < maxLen; i++) {
-    if (i < a.length && i < b.length && a[i] === b[i]) {
-      sameChars++;
-    }
-  }
-  return 1 - sameChars / maxLen;
-}
-
-/**
- * Returns true if candidate local-part has >= 50% mismatch with ALL existing local-parts.
- */
-function hasEnoughMismatch(candidateEmail: string, existingLocalParts: string[]): boolean {
-  const candidateLocal = getLocalPart(candidateEmail);
-  for (const existing of existingLocalParts) {
-    if (calculateMismatch(candidateLocal, existing) < 0.50) {
-      return false;
-    }
-  }
-  return true;
-}
-
-/**
- * Full validation: unique format + mismatch + no sequential.
- */
-function isFullyValid(email: string, existingLocalParts: string[]): boolean {
-  return isValidAlias(email)
-    && hasEnoughMismatch(email, existingLocalParts)
-    && !isSequentialVariant(email, existingLocalParts);
+  const randomAdjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+  const randomNoun = nouns[Math.floor(Math.random() * nouns.length)];
+  const randomNum = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  return `${randomAdjective}-${randomNoun}-${randomNum}@burner.privaseer.co.uk`;
 }
 
 denoRuntime.serve(async (req: Request) => {
@@ -713,20 +592,9 @@ denoRuntime.serve(async (req: Request) => {
         throw error;
       }
 
-      // Fetch existing local-parts for mismatch comparison (recent 200)
-      const { data: existingEmails } = await supabase
-        .from("burner_emails")
-        .select("email_address")
-        .order("created_at", { ascending: false })
-        .limit(200);
-
-      const existingLocalParts = (existingEmails ?? [])
-        .map((e: { email_address: string }) => getLocalPart(e.email_address))
-        .filter((lp: string) => lp.length > 0);
-
       let emailAddress = generateRandomEmail();
       let attempts = 0;
-      const maxAttempts = 20;
+      const maxAttempts = 10;
 
       while (attempts < maxAttempts) {
         const { data: existing } = await supabase
@@ -735,7 +603,7 @@ denoRuntime.serve(async (req: Request) => {
           .eq("email_address", emailAddress)
           .maybeSingle();
 
-        if (!existing && isFullyValid(emailAddress, existingLocalParts)) {
+        if (!existing) {
           break;
         }
 
@@ -743,38 +611,14 @@ denoRuntime.serve(async (req: Request) => {
         attempts++;
       }
 
-      // Fallback: use 3 syllables + 3 digits for more entropy
       if (attempts === maxAttempts) {
-        let fallbackSuccess = false;
-        for (let i = 0; i < 10; i++) {
-          let letters = '';
-          for (let s = 0; s < 3; s++) {
-            letters += ALIAS_SYLLABLES[Math.floor(Math.random() * ALIAS_SYLLABLES.length)];
+        return new Response(
+          JSON.stringify({ error: "Failed to generate unique email" }),
+          {
+            status: 500,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
           }
-          const digits = Math.floor(Math.random() * 900 + 100).toString(); // 100-999
-          emailAddress = `${letters}${digits}@burner.privaseer.co.uk`;
-
-          const { data: dup } = await supabase
-            .from("burner_emails")
-            .select("email_address")
-            .eq("email_address", emailAddress)
-            .maybeSingle();
-
-          if (!dup && isFullyValid(emailAddress, existingLocalParts)) {
-            fallbackSuccess = true;
-            break;
-          }
-        }
-
-        if (!fallbackSuccess) {
-          return new Response(
-            JSON.stringify({ error: "Failed to generate unique email" }),
-            {
-              status: 500,
-              headers: { ...corsHeaders, "Content-Type": "application/json" },
-            }
-          );
-        }
+        );
       }
 
       let expiresAt: string | null = null;
