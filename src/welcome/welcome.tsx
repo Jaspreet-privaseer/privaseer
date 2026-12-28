@@ -185,8 +185,12 @@ function WelcomeApp(): JSX.Element {
             Math.max(nextActiveSteps.length - 1, 0),
             resolvedStepIndex === -1 ? 0 : resolvedStepIndex
           );
-          setCurrentStep(clampedStep);
-          currentStepRef.current = clampedStep;
+          // Reopening a finished tour starts from the beginning and records no drop-off.
+          const revisit = Boolean(onboardingResponse.onboarding.hasCompletedOnboarding);
+          hasExitedFlowRef.current = revisit;
+          const startStep = revisit ? 0 : clampedStep;
+          setCurrentStep(startStep);
+          currentStepRef.current = startStep;
           stepEnteredAtRef.current = Date.now();
 
           const emailAlreadyConfigured =

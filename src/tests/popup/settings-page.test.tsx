@@ -39,6 +39,7 @@ describe('SettingsPage', () => {
 
     global.chrome = {
       runtime: {
+        getManifest: () => ({ version: '1.0.5' }),
         sendMessage: mockSendMessage,
         onMessage: {
           addListener: mockAddListener,

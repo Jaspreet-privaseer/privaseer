@@ -1086,7 +1086,7 @@ describe('Popup Dashboard Component', () => {
       }, { timeout: 500 });
     });
 
-    it('renders the invalid page state and allows settings access', async () => {
+    it('shows the dashboard on a non-web page and allows settings access', async () => {
       const user = userEvent.setup({ delay: null });
       mockTabsQuery.mockResolvedValue([{ url: 'chrome://extensions', active: true }]);
 
@@ -1094,9 +1094,11 @@ describe('Popup Dashboard Component', () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/open this extension on a website to see privacy insights/i)
+          screen.getByText(/open a website to see its privacy details/i)
         ).toBeInTheDocument();
       }, { timeout: 500 });
+
+      expect(screen.getByRole('tab', { name: /dashboard/i })).toBeInTheDocument();
 
       const settingsButton = screen.getByTitle('Settings');
       await user.click(settingsButton);

@@ -575,7 +575,7 @@ export function Popup() {
     }
     void loadMetricsAggregation(metricsPeriod);
 
-  }, [activeTab, metricsPeriod]);
+  }, [activeTab, metricsPeriod, data?.privacyScore.daily.cleanSitesVisited, data?.privacyScore.daily.trackersBlocked]);
 
   const openWelcomeGuide = () => {
     chrome.tabs.create(
@@ -779,61 +779,6 @@ export function Popup() {
     );
   }
 
-  if (!isValidWebPage && !shouldAllowStandaloneSettings) {
-    return (
-      <div className="w-full h-[500px] flex flex-col bg-white dark:bg-gray-900">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">Privaseer</h1>
-          </div>
-          <button
-            onClick={() => setShowSettings(true)}
-            className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white transition-colors"
-            title="Settings"
-            aria-label="Open settings"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="px-6 py-8 flex flex-col items-center justify-center flex-1">
-          <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4">
-            <Shield className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-          </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Welcome</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 text-center max-w-xs mb-6">
-            Open this extension on a website to see privacy insights and tracker blocking.
-          </p>
-          <div className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 px-4 py-2 rounded-lg">
-            Navigate to any http:// or https:// website
-          </div>
-        </div>
-
-        {showSettings && (
-          <ReportableSettingsPage
-            isOpen={showSettings}
-            onClose={() => setShowSettings(false)}
-            currentTab={currentTab}
-            onFeedbackSuccess={handleFeedbackSuccess}
-          />
-        )}
-
-        {showSuccessBanner && (
-          <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-50 animate-fade-in">
-            <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-lg shadow-2xl flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5" />
-              <div>
-                <p className="font-semibold text-sm">Feedback Submitted!</p>
-                <p className="text-xs text-green-100">Thank you for helping us improve</p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
   const creditScore = data.creditScore ?? null;
   const currentCreditScore = creditScore?.score ?? CREDIT_SCORE.BASE;
 
@@ -852,7 +797,7 @@ export function Popup() {
       <div className="flex-shrink-0 px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <img src="/icons/icon48.png" alt="" className="w-6 h-6" />
             <h1 className="text-lg font-bold text-gray-900 dark:text-white">Privaseer</h1>
           </div>
           <div className="flex items-center gap-2">
@@ -959,6 +904,11 @@ export function Popup() {
       )}
       {activeTab === 'dashboard' && (
         <div role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard" className="flex-1 overflow-y-auto min-h-0">
+          {!isValidWebPage && (
+            <p className="px-6 py-2 text-xs text-center text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+              Open a website to see its privacy details.
+            </p>
+          )}
           <div className={`px-6 py-5 ${scoreBg} border-b border-gray-200 dark:border-gray-700`}>
             <CreditScoreMeter creditScore={creditScore} dailyTrackersBlocked={data.privacyScore.daily.trackersBlocked} cleanSitesVisited={data.privacyScore.daily.cleanSitesVisited} />
 
@@ -973,7 +923,7 @@ export function Popup() {
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm">
                   <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
                   <span className="font-semibold text-gray-900 dark:text-white">{data.privacyScore.daily.cleanSitesVisited}</span>
-                  <span className="text-gray-600 dark:text-gray-400">safe sites</span>
+                  <span className="text-gray-600 dark:text-gray-400">{data.privacyScore.daily.cleanSitesVisited === 1 ? 'safe site' : 'safe sites'}</span>
                 </div>
               )}
             </div>

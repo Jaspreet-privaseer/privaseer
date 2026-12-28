@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, MessageSquare, Send, Info, Palette, Mail, ChevronRight, ArrowLeft, Sun, Moon, Monitor, BarChart2, Download, Trash2 } from 'lucide-react';
+import { ONBOARDING } from '../utils/constants';
 import { logger } from '../utils/logger';
 import { toError } from '../utils/type-guards';
 import { ThemeManager } from '../utils/theme-manager';
@@ -37,6 +38,7 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const [activeSection, setActiveSection] = useState<SettingsSection>('menu');
   const [feedbackText, setFeedbackText] = useState('');
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState<ThemeOption>('system');
   const [isNavigatingForward, setIsNavigatingForward] = useState(true);
@@ -380,10 +382,21 @@ export function SettingsPage({
     setActiveSection('menu');
   };
 
+  const handleOpenWelcomeGuide = async () => {
+    try {
+      await chrome.tabs.create({ url: chrome.runtime.getURL(ONBOARDING.WELCOME_PAGE_PATH), active: true });
+      window.close();
+    } catch (error) {
+      logger.warn('Popup', 'Unable to open welcome guide', { error: toError(error).message });
+    }
+  };
+
   const handleFeedbackSubmit = async () => {
     if (!feedbackText.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
+    setFeedbackError(null);
+    const failedMessage = 'Your feedback was not sent. Please try again.';
     try {
       const isHttpProtocol = (protocol: string): boolean => protocol === 'http:' || protocol === 'https:';
 
@@ -425,9 +438,11 @@ export function SettingsPage({
         handleClose();
         onFeedbackSuccess();
       } else {
+        setFeedbackError(failedMessage);
         logger.error('Popup', 'Failed to submit feedback', new Error(response.error || 'Unknown error'));
       }
     } catch (error) {
+      setFeedbackError(failedMessage);
       logger.error('Popup', 'Failed to submit feedback', toError(error));
     } finally {
       setIsSubmitting(false);
@@ -550,6 +565,7 @@ export function SettingsPage({
               {activeSection === 'theme' && 'Theme'}
               {activeSection === 'burner-services' && 'Burner Email Services'}
               {activeSection === 'about' && 'About'}
+              {activeSection === 'telemetry' && 'Telemetry'}
             </h2>
           </div>
           <button
@@ -665,6 +681,9 @@ export function SettingsPage({
                 <Send className="w-4 h-4" />
                 {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
               </button>
+              {feedbackError && (
+                <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{feedbackError}</p>
+              )}
             </div>
           )}
 
@@ -906,7 +925,7 @@ export function SettingsPage({
                 <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                   <div className="flex justify-between items-center mb-2">
                     <span className="text-xs font-medium text-gray-600 dark:text-gray-400">Version</span>
-                    <span className="text-sm font-semibold text-gray-900 dark:text-white">1.0.0</span>
+                    <span className="text-sm font-semibold text-gray-900 dark:text-white">{chrome.runtime.getManifest().version}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-medium text-gray-600 dark:text-gray-400">Extension Name</span>
@@ -935,6 +954,14 @@ export function SettingsPage({
                     </li>
                   </ul>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleOpenWelcomeGuide}
+                  className="w-full px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+                >
+                  Open welcome guide
+                </button>
 
                 <div className="border-t border-gray-200 dark:border-gray-600 pt-4">
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">

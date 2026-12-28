@@ -123,7 +123,7 @@ export function PrivacyCreditStep({ theme, creditScore = null }: StepContentProp
           <p className={`text-sm ${secondary}`}>
             {creditScore === null
               ? 'Browse a few sites with Privaseer enabled to generate your first Privacy Credit score.'
-              : 'Your score reflects 30 days of browsing. Good habits compound over time.'}
+              : 'This is your current score. It changes as you browse.'}
           </p>
 
           <div className="rounded-2xl border border-dashed p-4 text-sm">
@@ -148,6 +148,7 @@ export function PrivacyCreditStep({ theme, creditScore = null }: StepContentProp
             </div>
           </div>
 
+          <p className={`text-xs uppercase tracking-[0.2em] ${subtitle}`}>Example week</p>
           <div className="flex gap-2">
             {sampleHistory.map((entry) => (
               <div key={entry.label} className="flex-1 text-center">
@@ -175,7 +176,7 @@ export function PrivacyCreditStep({ theme, creditScore = null }: StepContentProp
         <div className={`rounded-2xl border p-6 ${statsBorder}`}>
           <div className={`mb-4 flex items-center gap-2 text-sm uppercase tracking-[0.3em] ${subtitle}`}>
             <Activity className="h-4 w-4" />
-            How your score is built
+            How your score is built (example)
           </div>
           <ul className="space-y-4">
             {factors.map((factor) => {
