@@ -172,7 +172,7 @@ export class EmailAutofill {
     button.setAttribute('aria-label', 'Generate burner email address');
     button.setAttribute('tabindex', '0');
     button.innerHTML = `
-      ${logoImg(18)}
+      ${logoImg(20, true)}
       <span>Generate Burner Email</span>
     `;
 
@@ -351,7 +351,7 @@ export class EmailAutofill {
     notification.setAttribute('aria-atomic', 'true');
     notification.innerHTML = `
       <div style="display: flex; align-items: center; gap: 8px;">
-        ${logoImg(24)}
+        ${logoImg(26, true)}
         <div>
           <div style="font-weight: 600; margin-bottom: 2px;">Burner Email Created</div>
           <div style="font-size: 12px; opacity: 0.9;">${email}</div>
