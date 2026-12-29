@@ -172,16 +172,17 @@ export class EmailAutofill {
     button.setAttribute('aria-label', 'Generate burner email address');
     button.setAttribute('tabindex', '0');
     button.innerHTML = `
-      ${logoImg(20, true)}
-      <span>Generate Burner Email</span>
+      ${logoImg(22, true)}
+      <span style="margin:0;padding:0;line-height:16px;position:relative;top:-1px;">Generate Burner Email</span>
     `;
 
     button.style.cssText = `
       position: absolute;
-      display: flex;
+      padding: 7px 12px;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
+      gap: 8px;
+      line-height: 1;
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: white;
       border: none;
