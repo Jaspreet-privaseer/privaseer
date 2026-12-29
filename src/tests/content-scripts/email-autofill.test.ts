@@ -48,6 +48,7 @@ describe('EmailAutofill Toggle Integration', () => {
 
     global.chrome = {
       runtime: {
+        getURL: (path: string) => `chrome-extension://test/${path}`,
         sendMessage: mockSendMessage,
         onMessage: {
           addListener: mockAddListener,

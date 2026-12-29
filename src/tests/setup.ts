@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 // Mock Chrome APIs
 global.chrome = {
   runtime: {
+    getURL: vi.fn((path: string) => `chrome-extension://test/${path}`),
     sendMessage: vi.fn(),
     onMessage: {
       addListener: vi.fn(),

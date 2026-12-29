@@ -23,7 +23,7 @@ describe('manifest security hardening', () => {
   it('should expose only the intended resources via WARS', () => {
     const wars = manifest.web_accessible_resources?.[0];
     expect(wars).toBeTruthy();
-    expect(wars.resources).toEqual(['data/privacy-rules.json', 'data/alternatives.json']);
+    expect(wars.resources).toEqual(['data/privacy-rules.json', 'data/alternatives.json', 'icons/icon48.png']);
     expect(manifest.web_accessible_resources).toHaveLength(2);
     expect(manifest.web_accessible_resources[1].resources).toEqual(['src/welcome/welcome.html']);
   });

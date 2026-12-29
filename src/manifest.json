@@ -63,7 +63,7 @@
   "web_accessible_resources": [
     {
       "_comment_backup_wars": "\"resources\": [\"data/privacy-rules.json\", \"data/tracker-lists.json\", \"data/blocking-rules.json\"], \"matches\": [\"<all_urls>\"]",
-      "resources": ["data/privacy-rules.json", "data/alternatives.json"],
+      "resources": ["data/privacy-rules.json", "data/alternatives.json", "icons/icon48.png"],
       "matches": ["http://*/*", "https://*/*"]
     },
     {

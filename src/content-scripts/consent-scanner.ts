@@ -12,6 +12,7 @@ import { SCANNER, CONSENT_BANNER, SCAN_PHASES } from '../utils/constants';
 import { detectCMP, hasValidPersistedConsent } from '../utils/cmp-detector';
 import { calculateConfidence } from '../utils/scan-confidence';
 import { detectPageLanguage, getLocalizedPatterns, matchesAnyPattern } from '../utils/i18n-patterns';
+import { BRAND_GRADIENT, logoImg } from '../utils/brand';
 
 class ConsentScanner {
   private rules: PrivacyRules | null = null;
@@ -785,14 +786,11 @@ class ConsentScanner {
     notification.setAttribute('role', 'alert');
     notification.innerHTML = `
       <div style="display: flex; align-items: center; gap: 8px; padding-right: 20px; position: relative;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          ${isViolation 
-            ? '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>'
-            : isAccept
-            ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>'
-            : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>'
-          }
-        </svg>
+        ${isViolation || isAccept
+          ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${isViolation
+              ? '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>'
+              : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>'}</svg>`
+          : logoImg(24)}
         <div style="flex: 1;">
           <div style="font-weight: 600; margin-bottom: 2px;">Privaseer</div>
           <div style="font-size: 12px; opacity: 0.9;">${message}</div>
@@ -806,7 +804,7 @@ class ConsentScanner {
       bottom: ${isViolation ? '200px' : '20px'};
       right: 20px;
       padding: 16px 20px;
-      background: ${isViolation ? '#ef4444' : isAccept ? '#10B981' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'};
+      background: ${isViolation ? '#ef4444' : isAccept ? '#10B981' : BRAND_GRADIENT};
       color: white;
       border-radius: 8px;
       font-size: 14px;

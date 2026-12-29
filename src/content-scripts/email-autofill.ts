@@ -1,6 +1,7 @@
 import { logger } from '../utils/logger';
 import { toError } from '../utils/type-guards';
 import { sanitizeUrlForBurner } from '../utils/validation';
+import { logoImg } from '../utils/brand';
 
 export class EmailAutofill {
   private isProcessing: boolean = false;
@@ -171,12 +172,7 @@ export class EmailAutofill {
     button.setAttribute('aria-label', 'Generate burner email address');
     button.setAttribute('tabindex', '0');
     button.innerHTML = `
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-        <polyline points="22,6 12,13 2,6"></polyline>
-        <path d="M12 13l-8 5"></path>
-        <path d="M12 13l8 5"></path>
-      </svg>
+      ${logoImg(18)}
       <span>Generate Burner Email</span>
     `;
 
@@ -186,7 +182,7 @@ export class EmailAutofill {
       align-items: center;
       gap: 6px;
       padding: 8px 12px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: white;
       border: none;
       border-radius: 6px;
@@ -194,19 +190,19 @@ export class EmailAutofill {
       font-weight: 500;
       cursor: pointer;
       z-index: 999999;
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
       transition: all 0.2s ease;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     `;
 
     button.addEventListener('mouseenter', () => {
       button.style.transform = 'translateY(-2px)';
-      button.style.boxShadow = '0 6px 16px rgba(102, 126, 234, 0.5)';
+      button.style.boxShadow = '0 6px 16px rgba(37, 99, 235, 0.5)';
     });
 
     button.addEventListener('mouseleave', () => {
       button.style.transform = 'translateY(0)';
-      button.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.4)';
+      button.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.4)';
     });
 
     button.addEventListener('mousedown', (e) => {
@@ -355,10 +351,7 @@ export class EmailAutofill {
     notification.setAttribute('aria-atomic', 'true');
     notification.innerHTML = `
       <div style="display: flex; align-items: center; gap: 8px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-          <polyline points="22 4 12 14.01 9 11.01"></polyline>
-        </svg>
+        ${logoImg(24)}
         <div>
           <div style="font-weight: 600; margin-bottom: 2px;">Burner Email Created</div>
           <div style="font-size: 12px; opacity: 0.9;">${email}</div>
@@ -371,12 +364,12 @@ export class EmailAutofill {
       top: 20px;
       right: 20px;
       padding: 16px 20px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: white;
       border-radius: 8px;
       font-size: 14px;
       z-index: 9999999;
-      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
       animation: slideInRight 0.3s ease;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     `;

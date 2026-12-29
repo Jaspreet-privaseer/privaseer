@@ -1,4 +1,5 @@
 import type { RiskLevel, PrivacyAlternative, PrivacyDataType } from '../types';
+import { logoImg } from '../utils/brand';
 
 export interface ToastData {
   collectorName: string;
@@ -98,8 +99,6 @@ function injectStyles(): void {
     .pv-icon {
       width: 38px;
       height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -216,12 +215,12 @@ function injectStyles(): void {
       filter: brightness(1.1);
     }
     .pv-btn-primary {
-      background: linear-gradient(135deg, #667eea, #764ba2);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
-      box-shadow: 0 2px 10px rgba(102, 126, 234, 0.25);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
     }
     .pv-btn-primary:hover {
-      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.35);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
       transform: translateY(-1px);
     }
     .pv-btn-secondary {
@@ -283,7 +282,7 @@ function injectStyles(): void {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #667eea, #764ba2);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       flex-shrink: 0;
     }
     .pv-alt-info {
@@ -311,14 +310,14 @@ function injectStyles(): void {
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      background: rgba(102, 126, 234, 0.12);
-      color: #667eea;
+      background: rgba(37, 99, 235, 0.12);
+      color: #60a5fa;
       transition: all 0.15s;
       font-family: inherit;
       flex-shrink: 0;
     }
     .pv-alt-go:hover {
-      background: rgba(102, 126, 234, 0.22);
+      background: rgba(37, 99, 235, 0.22);
     }
 
     /* ── Progress ── */
@@ -329,16 +328,12 @@ function injectStyles(): void {
     .pv-progress-bar {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #667eea, #764ba2);
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
       transition: width 0.1s linear;
     }
   `;
   document.head.appendChild(style);
   stylesInjected = true;
-}
-
-function shieldSvg(): string {
-  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
 }
 
 function closeSvg(): string {
@@ -380,7 +375,7 @@ export function showToast(data: ToastData): void {
 
   toast.innerHTML = `
     <div class="pv-header">
-      <div class="pv-icon">${shieldSvg()}</div>
+      <div class="pv-icon">${logoImg(34)}</div>
       <div class="pv-header-text">
         <div class="pv-title">Privacy Alert</div>
         <div class="pv-subtitle">Data collection detected</div>
